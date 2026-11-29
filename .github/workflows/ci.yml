@@ -11,7 +11,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  qualidade:
+  # Rápido (~1 min): avisa logo de erro de código, sem esperar o Lighthouse.
+  lint:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -21,13 +22,25 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Lint
+      - name: ESLint
         run: pnpm lint
       - name: Prettier
         run: pnpm prettier --check .
-      - name: Tipos e diagnósticos do Astro
+      - name: Astro check (types and diagnostics)
         run: pnpm check
+
+  # Build do site e Lighthouse (Performance, Acessibilidade e SEO ≥ 95), em paralelo ao lint.
+  lighthouse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       - name: Build
         run: pnpm build
-      - name: Lighthouse (Performance, Acessibilidade e SEO ≥ 95)
+      - name: Lighthouse (performance, accessibility and SEO ≥ 95)
         run: pnpm lighthouse
