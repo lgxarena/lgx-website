@@ -3,3 +3,7 @@
 /eventos     /empresas           301
 /regras.pdf  /regras             301
 /sitemap.xml /sitemap-index.xml  301
+
+# Barra no fim do endereço: redireciona permanente (301) para a versão sem barra. Sem esta regra,
+# o redirecionamento automático da Cloudflare usa 307 (temporário).
+/*/          /:splat             301

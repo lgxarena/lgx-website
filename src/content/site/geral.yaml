@@ -1,5 +1,5 @@
 nome: LGX Arena
-descricao: Centro de games e e-sports em São Paulo desde 2006.
+descricao: Lan house gamer e centro de e-sports na Zona Sul de São Paulo desde 2006.
 fundacao: 2006
 razaoSocial: L.G.X E-SPORT ARENA
 cnpj: 09.553.807/0001-26
@@ -13,8 +13,8 @@ endereco:
   cep: '04366-001'
   mapa: https://maps.app.goo.gl/LJ4SzpHvXiL5AQ2ZA
   geo:
-    latitude: -23.684011
-    longitude: -46.6342673
+    latitude: -23.6836527
+    longitude: -46.634502
 redes:
   instagram: https://instagram.com/lgxarena
   tiktok: https://tiktok.com/@lgxlan
