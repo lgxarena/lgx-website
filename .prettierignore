@@ -9,3 +9,7 @@ src/content/**/*.md
 src/content/**/*.yaml
 src/content/**/*.yml
 src/content/**/*.json
+
+# Skills instaladas pelo `npx skills add` (arquivos de terceiros, atualizados pelo CLI).
+.claude/skills/
+skills-lock.json
