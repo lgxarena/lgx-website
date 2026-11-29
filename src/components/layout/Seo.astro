@@ -7,6 +7,8 @@ import { normalizarCaminho } from '@/lib/navegacao'
 export interface SeoProps {
   /** Título da página, sem o nome do site (ele é adicionado aqui). Se já tiver o nome do site (como na página inicial), fica como está. */
   title: string
+  /** Nome curto da página na trilha do Google ("Início › Preços"). Padrão: o `title`. */
+  trilha?: string
   description: string
   /** Imagem de compartilhamento (URL absoluta ou caminho a partir da raiz). Ver issue #19. */
   image?: string
@@ -18,6 +20,7 @@ export interface SeoProps {
 
 const {
   title,
+  trilha: nomeNaTrilha = title,
   description,
   image,
   imageAlt,
@@ -32,7 +35,7 @@ const caminho = normalizarCaminho(Astro.url.pathname)
 const imagem = new URL(image ?? `/og/${chaveDaPagina(caminho)}.png`, Astro.site).toString()
 const textoDaImagem = imageAlt ?? tituloCompleto
 const paginaInterna = caminho !== '/' && !noindex
-const dados = [...jsonLd, ...(paginaInterna ? [trilha(title, canonica.toString())] : [])]
+const dados = [...jsonLd, ...(paginaInterna ? [trilha(nomeNaTrilha, canonica.toString())] : [])]
 const robots = PREVIEW_NOINDEX || noindex ? 'noindex, nofollow' : 'index, follow'
 ---
 
