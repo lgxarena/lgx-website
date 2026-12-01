@@ -12,8 +12,8 @@ import { getFotosDoEspaco, getSalas, getSite } from '@/lib/conteudo'
 const [site, salas, fotos] = await Promise.all([getSite(), getSalas(), getFotosDoEspaco()])
 const anos = new Date().getFullYear() - site.fundacao
 
-/** Enquanto a equipe não envia pelo painel ao menos duas fotos, o resto fica reservado (issue #4). */
-const fotosQueFaltam = ['Sala de stream', 'Fachada e entrada'].slice(fotos.length)
+/** Enquanto a equipe não envia pelo painel ao menos três fotos, o resto fica reservado (issue #4). */
+const fotosQueFaltam = ['Sala de stream', 'Fachada e entrada', 'Evento na LGX'].slice(fotos.length)
 /** No celular, a última foto ocupa a linha inteira quando sobraria sozinha. */
 const totalPequenas = salas.length - 1 + fotos.length + fotosQueFaltam.length
 const ehUltima = (indice: number) => totalPequenas % 2 === 1 && indice === totalPequenas - 1
