@@ -30,7 +30,7 @@ const fotosDoEspaco = [
 ].slice(0, 4)
 const fotosQueFaltam = [
   ...salas.filter((sala) => !sala.data.foto).map((sala) => sala.data.nome),
-  'Lanchonete',
+  'Sala de stream',
   'Evento na LGX',
 ].slice(0, 4 - fotosDoEspaco.length)
 
@@ -84,7 +84,7 @@ const dadosEstruturados = await Promise.all([negocio(), organizacao()])
     <SectionHeading
       id="espaco-titulo"
       title="O espaço"
-      description="Salas climatizadas, internet de 2 Gbps, lanchonete própria, dentro de um condomínio fechado."
+      description="Salas climatizadas, internet de 2 Gbps e sala de stream, dentro de um condomínio fechado."
       link={{ href: '/espaco', label: 'Ver o espaço' }}
     />
     <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">

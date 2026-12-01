@@ -10,15 +10,15 @@ const vazio = categorias.every((categoria) => categoria.itens.length === 0)
 ---
 
 <Base
-  title="Cardápio da lanchonete"
+  title="Cardápio: bebidas, doces e salgados"
   trilha="Cardápio"
-  description="Cardápio da lanchonete da LGX Arena: bebidas, salgados, lanches e doces, sem sair do jogo por muito tempo."
+  description="Bebidas, doces e salgados para matar a fome e a sede na LGX Arena, sem sair do jogo por muito tempo."
 >
   <Container class="flex flex-col gap-12 pt-14 pb-24 md:pt-18 md:pb-28">
     <SectionHeading
       as="h1"
       title="Cardápio"
-      description="Peça no balcão sem sair do jogo por muito tempo. Não é permitido trazer comida de fora."
+      description="Bebidas, doces e salgados para a pausa entre as partidas. Não é permitido trazer comida de fora."
     />
 
     {vazio ? (

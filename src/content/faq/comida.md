@@ -4,4 +4,4 @@ tema: convivencia
 ordem: 1
 ---
 
-Não. Temos lanchonete própria. Bebida alcoólica, narguilé e vape também não são permitidos. [Ver o cardápio](/cardapio)
+Não, mas aqui tem bebidas, doces e salgados para comprar. Bebida alcoólica, narguilé e vape também não são permitidos. [Ver o cardápio](/cardapio)

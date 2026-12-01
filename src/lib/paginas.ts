@@ -14,7 +14,7 @@ export const PAGINAS_OG: Record<string, { titulo: string; texto: string }> = {
   corujao: { titulo: 'Corujão', texto: 'A madrugada inteira de jogo, das 22h às 6h.' },
   espaco: {
     titulo: 'O Espaço',
-    texto: 'Salas Pro e VIP, sala de stream e lanchonete na Av. Cupecê.',
+    texto: 'Salas Pro e VIP, sala de stream e condomínio fechado na Av. Cupecê.',
   },
   jogos: { titulo: 'Jogos', texto: 'Os jogos instalados em todos os PCs. Não achou o seu? Peça.' },
   aniversarios: {
