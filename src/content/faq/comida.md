@@ -4,4 +4,4 @@ tema: convivencia
 ordem: 1
 ---
 
-Não. Na recepção vendemos bebidas, doces e salgados. Bebida alcoólica, narguilé e vape também não são permitidos. [Ver o cardápio](/cardapio)
+Não, mas aqui tem bebidas, doces e salgados para comprar. Bebida alcoólica, narguilé e vape também não são permitidos. [Ver o cardápio](/cardapio)

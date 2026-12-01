@@ -187,7 +187,7 @@ const regras = defineCollection({
   schema: z.object({ titulo: z.string(), ordem }),
 })
 
-/** Itens vendidos na recepção (cardápio). */
+/** Itens do cardápio: bebidas, doces e salgados. */
 const cardapio = defineCollection({
   loader: dados('cardapio'),
   schema: z.object({
