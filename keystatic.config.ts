@@ -128,7 +128,7 @@ export default config({
             }),
             legenda: fields.text({
               label: 'O que aparece na foto',
-              description: 'Lido em voz alta para quem não enxerga. Ex.: Lanchonete com o balcão',
+              description: 'Lido em voz alta para quem não enxerga. Ex.: Recepção com o balcão',
               validation: { isRequired: true },
             }),
           }),

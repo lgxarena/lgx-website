@@ -12,8 +12,8 @@ import { getFotosDoEspaco, getSalas, getSite } from '@/lib/conteudo'
 const [site, salas, fotos] = await Promise.all([getSite(), getSalas(), getFotosDoEspaco()])
 const anos = new Date().getFullYear() - site.fundacao
 
-/** Enquanto a equipe não envia pelo painel ao menos três fotos, o resto fica reservado (issue #4). */
-const fotosQueFaltam = ['Sala de stream', 'Lanchonete', 'Fachada e entrada'].slice(fotos.length)
+/** Enquanto a equipe não envia pelo painel ao menos duas fotos, o resto fica reservado (issue #4). */
+const fotosQueFaltam = ['Sala de stream', 'Fachada e entrada'].slice(fotos.length)
 /** No celular, a última foto ocupa a linha inteira quando sobraria sozinha. */
 const totalPequenas = salas.length - 1 + fotos.length + fotosQueFaltam.length
 const ehUltima = (indice: number) => totalPequenas % 2 === 1 && indice === totalPequenas - 1
@@ -29,7 +29,10 @@ const comodidades = [
   { texto: 'Salas climatizadas' },
   { texto: 'Cadeiras gamer' },
   { texto: 'Sala de stream' },
-  { texto: 'Lanchonete própria', link: { href: '/cardapio', label: 'Ver o cardápio' } },
+  {
+    texto: 'Bebidas, doces e salgados na recepção',
+    link: { href: '/cardapio', label: 'Ver o cardápio' },
+  },
   { texto: 'Condomínio fechado com portaria' },
   { texto: '6 vagas no condomínio', link: { href: '/contato', label: 'Como chegar' } },
 ]
@@ -51,7 +54,7 @@ const titulo2 = 'text-[28px] font-extrabold'
 <Base
   title="O Espaço: salas Pro e VIP na Zona Sul de SP"
   trilha="O Espaço"
-  description={`Salas Pro e VIP com ${numeros[0]?.valor} PCs, internet de 2 Gbps, sala de stream e lanchonete, num condomínio fechado na Av. Cupecê, Zona Sul de São Paulo.`}
+  description={`Salas Pro e VIP com ${numeros[0]?.valor} PCs, internet de 2 Gbps e sala de stream, num condomínio fechado na Av. Cupecê, Zona Sul de São Paulo.`}
 >
   <Container class="flex flex-col gap-16 pt-14 pb-24 md:pt-18 md:pb-28">
     <div class="flex max-w-2xl flex-col gap-3">
@@ -59,8 +62,7 @@ const titulo2 = 'text-[28px] font-extrabold'
         O Espaço
       </h1>
       <p class="text-lg leading-relaxed text-fg-muted">
-        Salas de jogo Pro e VIP, sala de stream e lanchonete, dentro de um condomínio fechado na Av.
-        Cupecê.
+        Salas de jogo Pro e VIP e sala de stream, dentro de um condomínio fechado na Av. Cupecê.
       </p>
     </div>
 
