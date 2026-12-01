@@ -91,16 +91,45 @@ const linkColuna = 'flex min-h-11 items-center text-fg-muted no-underline hover:
         <a href="/politica-de-cookies" class={linkLegal}>
           Política de cookies
         </a>
-        <!-- Crédito de quem fez o site: nofollow, como o Google recomenda para links "feito por". -->
-        <a
-          href="https://zenitlabs.com.br/"
-          target="_blank"
-          rel="nofollow noopener"
-          class={linkLegal}
-        >
-          Desenvolvido por Zenit Labs
-        </a>
       </div>
     </div>
+
+    <!-- Crédito de quem fez o site: nofollow, como o Google recomenda para links "feito por". -->
+    <p class="mt-4 flex justify-center text-[13px] text-fg-subtle">
+      <a
+        href="https://zenitlabs.com.br/"
+        target="_blank"
+        rel="nofollow noopener"
+        class="inline-flex min-h-11 items-center gap-2 text-fg-muted no-underline hover:text-fg"
+      >
+        Desenvolvido por
+        <svg viewBox="-8 -8 626 570" width="20" height="18" aria-hidden="true">
+          <defs>
+            <linearGradient
+              id="zenit-labs-gradiente"
+              gradientUnits="userSpaceOnUse"
+              x1="0"
+              y1="0"
+              x2="610"
+              y2="0"
+            >
+              <stop offset="0" stop-color="#00cad7" />
+              <stop offset="1" stop-color="#366bff" />
+            </linearGradient>
+          </defs>
+          <g
+            fill="url(#zenit-labs-gradiente)"
+            stroke="url(#zenit-labs-gradiente)"
+            stroke-width="6"
+            stroke-linejoin="round"
+          >
+            <path d="M134 6H409L159 459H503L451 547H11L257 99H86Z" />
+            <path d="M218 459L466 36L518 124L321 459Z" />
+            <path d="M549 189L601 266L517 404H424Z" />
+          </g>
+        </svg>
+        <span class="font-semibold">Zenit Labs</span>
+      </a>
+    </p>
   </div>
 </footer>
