@@ -148,7 +148,7 @@ const ordemDosJogos = defineCollection({
   schema: z.object({ jogos: z.array(z.string()).default([]) }),
 })
 
-/** Fotos do espaço (lanchonete, fachada…), na ordem arrastada no painel (`fotos-do-espaco/lista.yaml`). */
+/** Fotos do espaço (sala de stream, fachada…), na ordem arrastada no painel (`fotos-do-espaco/lista.yaml`). */
 const fotosDoEspaco = defineCollection({
   loader: dados('fotos-do-espaco'),
   schema: ({ image }) =>
@@ -187,7 +187,7 @@ const regras = defineCollection({
   schema: z.object({ titulo: z.string(), ordem }),
 })
 
-/** Itens da lanchonete. */
+/** Itens do cardápio: bebidas, doces e salgados. */
 const cardapio = defineCollection({
   loader: dados('cardapio'),
   schema: z.object({
