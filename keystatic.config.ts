@@ -74,7 +74,7 @@ export default config({
       mark: () => createElement('img', { src: '/favicon.svg', width: 24, height: 24, alt: '' }),
     },
     navigation: {
-      Funcionamento: ['avisos', 'horarios', 'planos'],
+      Funcionamento: ['avisos', 'horarios', 'datasEspeciais', 'planos'],
       Conteúdo: [
         'jogos',
         'ordemDosJogos',
@@ -210,7 +210,11 @@ export default config({
           { validation: { length: { min: 1, max: 140 } } }
         ),
         inicio: fields.date({ label: 'Aparece a partir de', validation: { isRequired: true } }),
-        fim: fields.date({ label: 'Some depois de', validation: { isRequired: true } }),
+        fim: fields.date({
+          label: 'Último dia no ar',
+          description: 'O aviso some sozinho no dia seguinte.',
+          validation: { isRequired: true },
+        }),
         tom: fields.select({
           label: 'Tipo',
           options: [
@@ -226,6 +230,30 @@ export default config({
           },
           { label: 'Link (opcional)' }
         ),
+      },
+    }),
+
+    datasEspeciais: collection({
+      label: 'Datas especiais',
+      previewUrl: '/contato',
+      path: 'src/content/datas-especiais/*',
+      slugField: 'nome',
+      format: { data: 'yaml' },
+      columns: ['nome', 'data', 'funcionamento'],
+      schema: {
+        nome: nomeDoItem('Nome', 'Com o ano, ex.: Véspera de Natal 2026'),
+        data: fields.date({ label: 'Data', validation: { isRequired: true } }),
+        funcionamento: fields.select({
+          label: 'Funcionamento',
+          options: [
+            { label: 'Feriado (usa o horário de feriado)', value: 'feriado' },
+            { label: 'Fechado', value: 'fechado' },
+            { label: 'Horário especial', value: 'especial' },
+          ],
+          defaultValue: 'feriado',
+        }),
+        abre: hora('Abre (só para horário especial)', false),
+        fecha: hora('Fecha (só para horário especial)', false),
       },
     }),
 
