@@ -8,7 +8,7 @@
 import type { CollectionEntry } from 'astro:content'
 
 import { NOME_DO_SITE } from './config'
-import { getHorarios, getPlanos, getSite } from './conteudo'
+import { getDatasEspeciais, getHorarios, getPlanos, getSite } from './conteudo'
 
 const SITE = 'https://lgxarena.com.br'
 const ID_NEGOCIO = `${SITE}/#negocio`
@@ -41,7 +41,12 @@ export async function organizacao() {
 
 /** O centro de games como negócio local, com endereço, horários e faixa de preço. */
 export async function negocio() {
-  const [site, horarios, planos] = await Promise.all([getSite(), getHorarios(), getPlanos()])
+  const [site, horarios, planos, datasEspeciais] = await Promise.all([
+    getSite(),
+    getHorarios(),
+    getPlanos(),
+    getDatasEspeciais(),
+  ])
   const { endereco } = site
 
   const precos = planos.flatMap((plano) => Object.values(plano.data.precos))
@@ -62,6 +67,27 @@ export async function negocio() {
     ]
   })
 
+  // Feriados, dias fechados e horários especiais. Fechado é abrir e fechar às 00:00.
+  const horarioDeFeriado = horarios.find((horario) => horario.data.dias.includes('feriado'))
+  const funcionamentoEspecial = datasEspeciais.flatMap((dataEspecial) => {
+    const horario =
+      dataEspecial.funcionamento === 'fechado'
+        ? { abre: '00:00', fecha: '00:00' }
+        : dataEspecial.funcionamento === 'especial'
+          ? { abre: dataEspecial.abre, fecha: dataEspecial.fecha }
+          : horarioDeFeriado?.data
+    if (!horario?.abre || !horario.fecha) return []
+    return [
+      {
+        '@type': 'OpeningHoursSpecification',
+        validFrom: dataEspecial.data,
+        validThrough: dataEspecial.data,
+        opens: horario.abre,
+        closes: horario.fecha,
+      },
+    ]
+  })
+
   return {
     '@context': 'https://schema.org',
     '@type': 'EntertainmentBusiness',
@@ -74,6 +100,16 @@ export async function negocio() {
     telephone: site.telefone,
     priceRange: faixaDePreco,
     currenciesAccepted: 'BRL',
+    ...(site.formasDePagamento.length > 0 && {
+      paymentAccepted: site.formasDePagamento.join(', '),
+    }),
+    amenityFeature: [
+      {
+        '@type': 'LocationFeatureSpecification',
+        name: 'Entrada acessível para cadeira de rodas',
+        value: true,
+      },
+    ],
     address: {
       '@type': 'PostalAddress',
       streetAddress: endereco.logradouro,
@@ -87,6 +123,9 @@ export async function negocio() {
     }),
     hasMap: endereco.mapa,
     openingHoursSpecification: funcionamento,
+    ...(funcionamentoEspecial.length > 0 && {
+      specialOpeningHoursSpecification: funcionamentoEspecial,
+    }),
     parentOrganization: { '@id': ID_ORGANIZACAO },
     sameAs: Object.values(site.redes),
   }

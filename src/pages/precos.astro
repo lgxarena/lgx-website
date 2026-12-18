@@ -4,16 +4,15 @@ import ChamadaReserva from '@/components/ui/ChamadaReserva.astro'
 import Container from '@/components/ui/Container.astro'
 import SectionHeading from '@/components/ui/SectionHeading.astro'
 import Base from '@/layouts/Base.astro'
-import { getPlanos, getSalas } from '@/lib/conteudo'
+import { getPlanos, getSalas, getSite } from '@/lib/conteudo'
+import { listaEmTexto } from '@/lib/formatar'
 
-const [salas, pacotes] = await Promise.all([getSalas(), getPlanos('pacote')])
+const [salas, pacotes, site] = await Promise.all([getSalas(), getPlanos('pacote'), getSite()])
 
-// "Corujinha: sex e sáb. Corujão: vésperas de fim de semana e feriado." Lido dos pacotes.
+// "Corujinha: vésperas de fim de semana e feriado. Corujão: …" Lido dos pacotes.
 const diasDosPacotes = pacotes
-  .filter((pacote) => pacote.data.dias || pacote.id === 'corujinha')
-  .map(
-    (pacote) => `${pacote.data.nome}: ${(pacote.data.dias ?? '[dias a confirmar]').toLowerCase()}`
-  )
+  .filter((pacote) => pacote.data.dias)
+  .map((pacote) => `${pacote.data.nome}: ${pacote.data.dias?.toLowerCase()}`)
   .join('. ')
 
 const card = 'flex flex-col gap-2 rounded-lg bg-surface-2 p-6'
@@ -43,11 +42,17 @@ const cardTexto = 'text-[15px] leading-relaxed text-fg-soft'
       <h2 id="bom-saber" class="text-[28px] font-extrabold">
         Bom saber
       </h2>
-      <ul class="grid gap-4 md:grid-cols-3">
+      <ul class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <li class={card}>
           <h3 class={cardTitulo}>Pacotes não acumulam</h3>
           <p class={cardTexto}>Valem só no horário do pacote. {diasDosPacotes}.</p>
         </li>
+        {site.formasDePagamento.length > 0 && (
+          <li class={card}>
+            <h3 class={cardTitulo}>Formas de pagamento</h3>
+            <p class={cardTexto}>{listaEmTexto(site.formasDePagamento)}.</p>
+          </li>
+        )}
         <li class={card}>
           <h3 class={cardTitulo}>Primeira visita</h3>
           <p class={cardTexto}>

@@ -74,7 +74,7 @@ export default config({
       mark: () => createElement('img', { src: '/favicon.svg', width: 24, height: 24, alt: '' }),
     },
     navigation: {
-      Funcionamento: ['avisos', 'horarios', 'planos'],
+      Funcionamento: ['avisos', 'horarios', 'datasEspeciais', 'planos'],
       Conteúdo: [
         'jogos',
         'ordemDosJogos',
@@ -179,11 +179,17 @@ export default config({
             instagram: fields.url({ label: 'Instagram' }),
             tiktok: fields.url({ label: 'TikTok' }),
             twitch: fields.url({ label: 'Twitch' }),
+            kick: fields.url({ label: 'Kick' }),
             youtube: fields.url({ label: 'YouTube' }),
             facebook: fields.url({ label: 'Facebook' }),
           },
           { label: 'Redes sociais' }
         ),
+        formasDePagamento: fields.array(fields.text({ label: 'Forma de pagamento' }), {
+          label: 'Formas de pagamento',
+          description: 'Aparecem em Preços e no cardápio. Ex.: Pix, Cartão de débito.',
+          itemLabel: (item) => item.value || 'Nova forma de pagamento',
+        }),
         rank: fields.url({ label: 'Link do Rank' }),
       },
     }),
@@ -204,7 +210,11 @@ export default config({
           { validation: { length: { min: 1, max: 140 } } }
         ),
         inicio: fields.date({ label: 'Aparece a partir de', validation: { isRequired: true } }),
-        fim: fields.date({ label: 'Some depois de', validation: { isRequired: true } }),
+        fim: fields.date({
+          label: 'Último dia no ar',
+          description: 'O aviso some sozinho no dia seguinte.',
+          validation: { isRequired: true },
+        }),
         tom: fields.select({
           label: 'Tipo',
           options: [
@@ -220,6 +230,33 @@ export default config({
           },
           { label: 'Link (opcional)' }
         ),
+      },
+    }),
+
+    datasEspeciais: collection({
+      label: 'Datas especiais',
+      previewUrl: '/contato',
+      path: 'src/content/datas-especiais/*',
+      slugField: 'nome',
+      format: { data: 'yaml' },
+      columns: ['nome', 'data', 'funcionamento'],
+      schema: {
+        nome: nomeDoItem(
+          'Nome',
+          'Termine com o ano ou a data, ex.: Natal 2026 ou Recesso 02/01/2027. No site aparece sem eles.'
+        ),
+        data: fields.date({ label: 'Data', validation: { isRequired: true } }),
+        funcionamento: fields.select({
+          label: 'Funcionamento',
+          options: [
+            { label: 'Feriado (usa o horário de feriado)', value: 'feriado' },
+            { label: 'Fechado', value: 'fechado' },
+            { label: 'Horário especial', value: 'especial' },
+          ],
+          defaultValue: 'feriado',
+        }),
+        abre: hora('Abre (só para horário especial)', false),
+        fecha: hora('Fecha (só para horário especial)', false),
       },
     }),
 
@@ -377,6 +414,11 @@ export default config({
         data: fields.date({ label: 'Data', validation: { isRequired: true } }),
         link: fields.url({ label: 'Link da avaliação no Google' }),
         destaque: fields.checkbox({ label: 'Mostrar no site' }),
+        idGoogle: fields.text({
+          label: 'ID no Google',
+          description:
+            'Preenchido pela busca automática, para não trazer a mesma avaliação duas vezes.',
+        }),
       },
     }),
 

@@ -17,8 +17,15 @@ endereco:
     longitude: -46.634502
 redes:
   instagram: https://instagram.com/lgxarena
-  tiktok: https://tiktok.com/@lgxlan
+  tiktok: https://www.tiktok.com/@lgx.arena
   twitch: https://twitch.tv/lgxarena
+  kick: https://kick.com/lgxarena
   youtube: https://www.youtube.com/@lgxarena
   facebook: https://www.facebook.com/lgxarenasp
+formasDePagamento:
+  - Pix
+  - Cartão de débito
+  - Cartão de crédito
+  - Dinheiro
+  - Vale-refeição (VR) nas bebidas, doces e salgados
 rank: https://rank.lgxarena.com.br

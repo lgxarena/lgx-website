@@ -3,14 +3,14 @@
  * Horários de funcionamento com o status do momento ("Aberto agora · fecha às 22h").
  *
  * O site é estático, então o status e o destaque do dia são calculados no navegador, no fuso
- * de São Paulo. Sem JavaScript, a faixa mostra só os horários. Feriados não entram no cálculo
- * (o dia é tratado pelo dia da semana); o aviso do topo (`avisos`) cobre exceções.
+ * de São Paulo. Sem JavaScript, a faixa mostra só os horários. As datas especiais (`datasEspeciais`)
+ * mudam o dia: feriado usa o horário de feriado, e há dias fechados ou com horário especial.
  */
 import Container from '@/components/ui/Container.astro'
 import Icon from '@/components/ui/Icon.astro'
-import { getHorarios } from '@/lib/conteudo'
+import { getDatasEspeciais, getHorarios } from '@/lib/conteudo'
 
-const horarios = await getHorarios()
+const [horarios, datasEspeciais] = await Promise.all([getHorarios(), getDatasEspeciais()])
 
 const notaCorujao = horarios.find((horario) => horario.data.dias.length === 0)?.data.observacao
 
@@ -91,50 +91,76 @@ const regulares = horarios
   is:inline
   type="application/json"
   id="horarios-dados"
-  set:html={JSON.stringify(regulares)}
+  set:html={JSON.stringify({ horarios: regulares, datasEspeciais })}
 />
 <script>
+  import type { DataEspecial } from '@/lib/conteudo'
+  import { dataEmSaoPaulo } from '@/lib/dataEmSaoPaulo'
+
   type Horario = { dias: string[]; abre: string; fecha: string }
+  /** Como a LGX funciona num dia: fechado, ou aberto de `abre` a `fecha`. */
+  type Funcionamento = { nome?: string; diaDoBloco?: string } & (
+    { fechado: true } | { fechado: false; abre: string; fecha: string }
+  )
 
   const dados = document.getElementById('horarios-dados')?.textContent
   const status = document.querySelector<HTMLElement>('[data-status]')
 
   if (dados && status) {
-    const horarios: Horario[] = JSON.parse(dados)
+    const { horarios, datasEspeciais }: { horarios: Horario[]; datasEspeciais: DataEspecial[] } =
+      JSON.parse(dados)
     const dias = ['domingo', 'segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado']
+    const nomesDosDias = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado']
 
-    // Dia e hora em São Paulo, independente do fuso de quem visita.
-    const partes = Object.fromEntries(
-      new Intl.DateTimeFormat('en-US', {
-        timeZone: 'America/Sao_Paulo',
-        weekday: 'short',
-        hour: '2-digit',
-        minute: '2-digit',
-        hourCycle: 'h23',
-      })
-        .formatToParts(new Date())
-        .map((parte) => [parte.type, parte.value])
-    )
-    const indiceHoje = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(partes.weekday)
-    const agora = `${partes.hour}:${partes.minute}`
-
-    const doDia = (indice: number) =>
-      horarios.find((horario) => horario.dias.includes(dias[indice % 7]))
+    const funcionamentoDoDia = (diasAMais: number): Funcionamento => {
+      const { data, diaDaSemana } = dataEmSaoPaulo(new Date(), diasAMais)
+      const especial = datasEspeciais.find((dataEspecial) => dataEspecial.data === data)
+      if (especial?.funcionamento === 'fechado') return { nome: especial.nome, fechado: true }
+      if (especial?.funcionamento === 'especial' && especial.abre && especial.fecha) {
+        return { nome: especial.nome, fechado: false, abre: especial.abre, fecha: especial.fecha }
+      }
+      const diaDoBloco = especial?.funcionamento === 'feriado' ? 'feriado' : dias[diaDaSemana]
+      const horario = horarios.find((item) => item.dias.includes(diaDoBloco))
+      if (!horario) return { fechado: true }
+      return {
+        nome: especial?.nome,
+        diaDoBloco,
+        fechado: false,
+        abre: horario.abre,
+        fecha: horario.fecha,
+      }
+    }
+    // O nome no painel leva o ano ou a data ("Natal 2026", "Recesso 02/01/2027"); na faixa basta "Natal".
+    const semAno = (nome: string) => nome.replace(/\s+(\d{1,2}\/\d{1,2}\/)?\d{4}$/, '')
     const hora = (hhmm: string) =>
       hhmm.endsWith(':00') ? `${hhmm.slice(0, 2)}h` : hhmm.replace(':', 'h')
 
-    const hoje = doDia(indiceHoje)
+    const agora = dataEmSaoPaulo().hora
+    const hoje = funcionamentoDoDia(0)
+    const prefixo = hoje.nome ? semAno(hoje.nome) : undefined
     let aberto = false
-    let texto = 'Fechado agora'
+    let texto: string
 
-    if (hoje && agora >= hoje.abre && agora < hoje.fecha) {
+    if (!hoje.fechado && agora >= hoje.abre && agora < hoje.fecha) {
       aberto = true
-      texto = `Aberto agora · fecha às ${hora(hoje.fecha)}`
-    } else if (hoje && agora < hoje.abre) {
-      texto = `Fechado agora · abre às ${hora(hoje.abre)}`
+      texto = prefixo
+        ? `${prefixo} · aberto até ${hora(hoje.fecha)}`
+        : `Aberto agora · fecha às ${hora(hoje.fecha)}`
+    } else if (!hoje.fechado && agora < hoje.abre) {
+      texto = `${prefixo ?? 'Fechado agora'} · abre às ${hora(hoje.abre)}`
     } else {
-      const amanha = doDia(indiceHoje + 1)
-      if (amanha) texto = `Fechado agora · abre amanhã às ${hora(amanha.abre)}`
+      // Fechado pelo resto do dia: procura o próximo dia aberto, pulando os dias fechados.
+      texto = hoje.fechado && prefixo ? `Fechado hoje · ${prefixo}` : 'Fechado agora'
+      for (let diasAMais = 1; diasAMais <= 7; diasAMais++) {
+        const dia = funcionamentoDoDia(diasAMais)
+        if (dia.fechado) continue
+        const quando =
+          diasAMais === 1
+            ? 'amanhã'
+            : nomesDosDias[dataEmSaoPaulo(new Date(), diasAMais).diaDaSemana]
+        if (!hoje.fechado || !prefixo) texto += ` · abre ${quando} às ${hora(dia.abre)}`
+        break
+      }
     }
 
     const textoEl = status.querySelector('[data-status-texto]')
@@ -147,12 +173,14 @@ const regulares = horarios
     }
     status.hidden = false
 
-    const diaDeHoje = dias[indiceHoje]
-    for (const bloco of document.querySelectorAll<HTMLElement>('[data-dias]')) {
-      if (!bloco.dataset.dias?.split(' ').includes(diaDeHoje)) continue
-      bloco.dataset.hoje = ''
-      const selo = bloco.querySelector<HTMLElement>('[data-selo-hoje]')
-      if (selo) selo.hidden = false
+    // Selo "Hoje" no bloco do dia. Dia fechado ou com horário especial não tem bloco.
+    if (hoje.diaDoBloco) {
+      for (const bloco of document.querySelectorAll<HTMLElement>('[data-dias]')) {
+        if (!bloco.dataset.dias?.split(' ').includes(hoje.diaDoBloco)) continue
+        bloco.dataset.hoje = ''
+        const selo = bloco.querySelector<HTMLElement>('[data-selo-hoje]')
+        if (selo) selo.hidden = false
+      }
     }
   }
 </script>
