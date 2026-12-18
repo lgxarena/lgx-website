@@ -31,3 +31,13 @@ export function linkWhatsApp(numero: string, mensagem?: string) {
   const base = `https://wa.me/${numero}`
   return mensagem ? `${base}?text=${encodeURIComponent(mensagem)}` : base
 }
+
+/** "Pix, Cartão de débito e Dinheiro": junta itens com vírgula e "e", primeira letra maiúscula. */
+export function listaEmTexto(itens: string[]) {
+  const texto = new Intl.ListFormat('pt-BR', { type: 'conjunction' }).format(
+    itens.map((item, indice) =>
+      indice === 0 ? item : item.charAt(0).toLowerCase() + item.slice(1)
+    )
+  )
+  return texto
+}
