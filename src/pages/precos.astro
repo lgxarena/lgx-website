@@ -8,12 +8,10 @@ import { getPlanos, getSalas } from '@/lib/conteudo'
 
 const [salas, pacotes] = await Promise.all([getSalas(), getPlanos('pacote')])
 
-// "Corujinha: sex e sáb. Corujão: vésperas de fim de semana e feriado." Lido dos pacotes.
+// "Corujinha: vésperas de fim de semana e feriado. Corujão: …" Lido dos pacotes.
 const diasDosPacotes = pacotes
-  .filter((pacote) => pacote.data.dias || pacote.id === 'corujinha')
-  .map(
-    (pacote) => `${pacote.data.nome}: ${(pacote.data.dias ?? '[dias a confirmar]').toLowerCase()}`
-  )
+  .filter((pacote) => pacote.data.dias)
+  .map((pacote) => `${pacote.data.nome}: ${pacote.data.dias?.toLowerCase()}`)
   .join('. ')
 
 const card = 'flex flex-col gap-2 rounded-lg bg-surface-2 p-6'
