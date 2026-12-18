@@ -74,6 +74,16 @@ export async function negocio() {
     telephone: site.telefone,
     priceRange: faixaDePreco,
     currenciesAccepted: 'BRL',
+    ...(site.formasDePagamento.length > 0 && {
+      paymentAccepted: site.formasDePagamento.join(', '),
+    }),
+    amenityFeature: [
+      {
+        '@type': 'LocationFeatureSpecification',
+        name: 'Entrada acessível para cadeira de rodas',
+        value: true,
+      },
+    ],
     address: {
       '@type': 'PostalAddress',
       streetAddress: endereco.logradouro,

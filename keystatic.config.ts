@@ -185,6 +185,11 @@ export default config({
           },
           { label: 'Redes sociais' }
         ),
+        formasDePagamento: fields.array(fields.text({ label: 'Forma de pagamento' }), {
+          label: 'Formas de pagamento',
+          description: 'Aparecem em Preços e no cardápio. Ex.: Pix, Cartão de débito.',
+          itemLabel: (item) => item.value || 'Nova forma de pagamento',
+        }),
         rank: fields.url({ label: 'Link do Rank' }),
       },
     }),

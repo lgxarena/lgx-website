@@ -65,6 +65,8 @@ const site = defineCollection({
       youtube: z.url(),
       facebook: z.url(),
     }),
+    /** Ex.: Pix, cartão de débito. Aparece em Preços, no cardápio e nos dados estruturados. */
+    formasDePagamento: z.array(z.string().min(1)).default([]),
     rank: z.url(),
   }),
 })
