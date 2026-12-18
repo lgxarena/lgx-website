@@ -241,7 +241,10 @@ export default config({
       format: { data: 'yaml' },
       columns: ['nome', 'data', 'funcionamento'],
       schema: {
-        nome: nomeDoItem('Nome', 'Com o ano, ex.: Véspera de Natal 2026'),
+        nome: nomeDoItem(
+          'Nome',
+          'Termine com o ano ou a data, ex.: Natal 2026 ou Recesso 02/01/2027. No site aparece sem eles.'
+        ),
         data: fields.date({ label: 'Data', validation: { isRequired: true } }),
         funcionamento: fields.select({
           label: 'Funcionamento',
