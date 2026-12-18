@@ -179,6 +179,7 @@ export default config({
             instagram: fields.url({ label: 'Instagram' }),
             tiktok: fields.url({ label: 'TikTok' }),
             twitch: fields.url({ label: 'Twitch' }),
+            kick: fields.url({ label: 'Kick' }),
             youtube: fields.url({ label: 'YouTube' }),
             facebook: fields.url({ label: 'Facebook' }),
           },
