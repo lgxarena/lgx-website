@@ -133,6 +133,27 @@ const horarios = defineCollection({
   }),
 })
 
+/**
+ * Dias fora do normal: feriados (usam o horário de "feriado"), dias fechados e horários especiais,
+ * como véspera de Natal. A faixa de horários e o Google usam estas datas no dia certo.
+ */
+const datasEspeciais = defineCollection({
+  loader: dados('datas-especiais'),
+  schema: z
+    .object({
+      nome: z.string(),
+      data: z.coerce.date(),
+      funcionamento: z.enum(['feriado', 'fechado', 'especial']).default('feriado'),
+      abre: opcional(hora),
+      fecha: opcional(hora),
+    })
+    .refine(
+      (dataEspecial) =>
+        dataEspecial.funcionamento !== 'especial' || (dataEspecial.abre && dataEspecial.fecha),
+      { message: 'Horário especial precisa de "Abre" e "Fecha"', path: ['abre'] }
+    ),
+})
+
 /** Jogos instalados. A capa fica na mesma pasta do arquivo do jogo. */
 const jogos = defineCollection({
   loader: dados('jogos'),
@@ -247,6 +268,7 @@ export const collections = {
   salas,
   planos,
   horarios,
+  datasEspeciais,
   jogos,
   ordemDosJogos,
   fotosDoEspaco,

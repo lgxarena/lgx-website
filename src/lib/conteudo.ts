@@ -4,6 +4,8 @@
  */
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content'
 
+import { dataDoConteudo, dataEmSaoPaulo } from './dataEmSaoPaulo'
+
 export type Sala = CollectionEntry<'salas'>
 export type Plano = CollectionEntry<'planos'>
 export type SalaId = keyof Plano['data']['precos']
@@ -66,8 +68,37 @@ export async function getResumoDasAvaliacoes() {
 }
 
 /** Avisos cuja data de início/fim inclui `agora` (calculado no build). */
-export async function getAvisosAtivos(agora = new Date()) {
-  return getCollection('avisos', (aviso) => aviso.data.inicio <= agora && agora <= aviso.data.fim)
+/**
+ * Avisos que ainda não terminaram, com as datas em AAAA-MM-DD. `noAr` diz se o aviso aparece
+ * hoje; os outros vão escondidos na página e o navegador mostra no dia certo.
+ */
+export async function getAvisosVigentes(agora = new Date()) {
+  const hoje = dataEmSaoPaulo(agora).data
+  return (await getCollection('avisos'))
+    .map(({ data }) => ({
+      ...data,
+      inicio: dataDoConteudo(data.inicio),
+      fim: dataDoConteudo(data.fim),
+    }))
+    .filter((aviso) => aviso.fim >= hoje)
+    .map((aviso) => ({ ...aviso, noAr: aviso.inicio <= hoje }))
+}
+
+export type DataEspecial = {
+  nome: string
+  data: string
+  funcionamento: 'feriado' | 'fechado' | 'especial'
+  abre?: string
+  fecha?: string
+}
+
+/** Datas especiais de hoje em diante, em ordem, com a data em AAAA-MM-DD. */
+export async function getDatasEspeciais(agora = new Date()): Promise<DataEspecial[]> {
+  const hoje = dataEmSaoPaulo(agora).data
+  return (await getCollection('datasEspeciais'))
+    .map(({ data }) => ({ ...data, data: dataDoConteudo(data.data) }))
+    .filter((dataEspecial) => dataEspecial.data >= hoje)
+    .sort((primeira, segunda) => primeira.data.localeCompare(segunda.data))
 }
 
 /** Campeonatos: os próximos (do mais perto ao mais longe) e os já jogados que têm campeão. */
