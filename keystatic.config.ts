@@ -378,6 +378,11 @@ export default config({
         data: fields.date({ label: 'Data', validation: { isRequired: true } }),
         link: fields.url({ label: 'Link da avaliação no Google' }),
         destaque: fields.checkbox({ label: 'Mostrar no site' }),
+        idGoogle: fields.text({
+          label: 'ID no Google',
+          description:
+            'Preenchido pela busca automática, para não trazer a mesma avaliação duas vezes.',
+        }),
       },
     }),
 
