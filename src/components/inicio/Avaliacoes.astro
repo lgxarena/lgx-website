@@ -10,11 +10,20 @@ import Container from '@/components/ui/Container.astro'
 import Icon from '@/components/ui/Icon.astro'
 import Stars from '@/components/ui/Stars.astro'
 import { PREVIEW_NOINDEX } from '@/lib/config'
-import { getAvaliacoesEmDestaque, getSite } from '@/lib/conteudo'
+import { getAvaliacoesEmDestaque, getResumoDasAvaliacoes, getSite } from '@/lib/conteudo'
 
-const [site, reais] = await Promise.all([getSite(), getAvaliacoesEmDestaque()])
+const [site, reais, resumo] = await Promise.all([
+  getSite(),
+  getAvaliacoesEmDestaque(),
+  getResumoDasAvaliacoes(),
+])
+const nota = resumo?.nota.toLocaleString('pt-BR', { minimumFractionDigits: 1 })
 
-const mesEAno = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' })
+const mesEAno = new Intl.DateTimeFormat('pt-BR', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
 
 type Cartao = { autor: string; foto?: string; nota: number; texto: string; data: string }
 
@@ -49,8 +58,17 @@ const cartoes: Cartao[] =
           <h2 id="avaliacoes-titulo" class="text-3xl font-extrabold tracking-tight md:text-[40px]">
             Quem joga, recomenda
           </h2>
-          <p class="text-base text-fg-muted">
-            Avaliações de clientes no Google ·{' '}
+          <p class="flex flex-wrap items-center gap-x-1.5 text-base text-fg-muted">
+            {resumo ? (
+              <>
+                <Stars value={resumo.nota} size={15} />
+                <span>
+                  <b class="text-fg">{nota}</b> no Google, com {resumo.total} avaliações ·
+                </span>
+              </>
+            ) : (
+              'Avaliações de clientes no Google ·'
+            )}
             <a href={site.endereco.mapa} target="_blank" rel="noopener">
               ver todas<span class="sr-only"> (abre em nova aba)</span>
             </a>

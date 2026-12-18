@@ -60,6 +60,11 @@ export async function getAvaliacoesEmDestaque() {
   )
 }
 
+/** Nota média e total de avaliações no Google, se a busca automática já rodou. */
+export async function getResumoDasAvaliacoes() {
+  return (await getEntry('resumoDasAvaliacoes', 'google'))?.data
+}
+
 /** Avisos cuja data de início/fim inclui `agora` (calculado no build). */
 export async function getAvisosAtivos(agora = new Date()) {
   return getCollection('avisos', (aviso) => aviso.data.inicio <= agora && agora <= aviso.data.fim)

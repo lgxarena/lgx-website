@@ -168,7 +168,15 @@ const avaliacoes = defineCollection({
     data: z.coerce.date(),
     link: opcional(z.url()),
     destaque: z.boolean().default(false),
+    /** Preenchido pela busca automática (`scripts/buscar-avaliacoes.mjs`) para não duplicar. */
+    idGoogle: opcional(z.string()),
   }),
+})
+
+/** Nota média e total no Google, atualizados pela busca automática (`resumo-das-avaliacoes/google.yaml`). */
+const resumoDasAvaliacoes = defineCollection({
+  loader: dados('resumo-das-avaliacoes'),
+  schema: z.object({ nota: z.number().min(1).max(5), total: z.number().int().positive() }),
 })
 
 /** Perguntas frequentes. A resposta é o corpo do arquivo Markdown. */
@@ -240,6 +248,7 @@ export const collections = {
   ordemDosJogos,
   fotosDoEspaco,
   avaliacoes,
+  resumoDasAvaliacoes,
   faq,
   regras,
   cardapio,

@@ -1,0 +1,45 @@
+name: Avaliações do Google
+
+# Busca as avaliações novas do perfil da LGX no Google e grava no painel com "Mostrar no site"
+# desligado (issue #29). Sem os segredos do Google configurados, termina sem fazer nada.
+on:
+  schedule:
+    - cron: '0 10 * * *' # 7h em São Paulo
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: avaliacoes
+  cancel-in-progress: false
+
+jobs:
+  buscar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Fetch new reviews
+        run: node scripts/buscar-avaliacoes.mjs
+        env:
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+          GOOGLE_CONTA: ${{ vars.GOOGLE_CONTA }}
+          GOOGLE_PERFIL: ${{ vars.GOOGLE_PERFIL }}
+      - name: Commit changes
+        run: |
+          git add src/content/avaliacoes src/content/resumo-das-avaliacoes
+          if git diff --cached --quiet; then
+            echo "Nenhuma avaliação nova."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "content: avaliações novas do Google"
+          git push
