@@ -61,6 +61,7 @@ const site = defineCollection({
       instagram: z.url(),
       tiktok: z.url(),
       twitch: z.url(),
+      kick: z.url(),
       youtube: z.url(),
       facebook: z.url(),
     }),
