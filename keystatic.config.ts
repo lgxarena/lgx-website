@@ -413,7 +413,11 @@ export default config({
         texto: fields.text({ label: 'Texto', multiline: true, validation: { isRequired: true } }),
         data: fields.date({ label: 'Data', validation: { isRequired: true } }),
         link: fields.url({ label: 'Link da avaliação no Google' }),
-        destaque: fields.checkbox({ label: 'Mostrar no site' }),
+        destaque: fields.checkbox({
+          label: 'Mostrar no carrossel',
+          description:
+            'Se nenhuma estiver marcada, o carrossel mostra sozinho as 8 mais recentes de 5 estrelas.',
+        }),
         idGoogle: fields.text({
           label: 'ID no Google',
           description:
