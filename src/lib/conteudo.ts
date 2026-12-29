@@ -54,12 +54,21 @@ export async function getJogos() {
   )
 }
 
-/** Avaliações marcadas como destaque, mais recentes primeiro. */
+/**
+ * Avaliações do carrossel, mais recentes primeiro: as marcadas como destaque no painel. Se
+ * nenhuma estiver marcada, as 8 mais recentes de 5 estrelas com texto de pelo menos 80 letras e
+ * sem pergunta (quem pergunta algo no Google não está recomendando),
+ * para o carrossel funcionar sozinho com o que a busca automática traz do Google.
+ */
 export async function getAvaliacoesEmDestaque() {
-  const avaliacoes = await getCollection('avaliacoes', (avaliacao) => avaliacao.data.destaque)
-  return avaliacoes.sort(
+  const avaliacoes = (await getCollection('avaliacoes')).sort(
     (primeira, segunda) => segunda.data.data.getTime() - primeira.data.data.getTime()
   )
+  const escolhidas = avaliacoes.filter((avaliacao) => avaliacao.data.destaque)
+  if (escolhidas.length > 0) return escolhidas
+  return avaliacoes
+    .filter(({ data }) => data.nota === 5 && data.texto.length >= 80 && !data.texto.includes('?'))
+    .slice(0, 8)
 }
 
 /** Nota média e total de avaliações no Google, se a busca automática já rodou. */
@@ -67,7 +76,6 @@ export async function getResumoDasAvaliacoes() {
   return (await getEntry('resumoDasAvaliacoes', 'google'))?.data
 }
 
-/** Avisos cuja data de início/fim inclui `agora` (calculado no build). */
 /**
  * Avisos que ainda não terminaram, com as datas em AAAA-MM-DD. `noAr` diz se o aviso aparece
  * hoje; os outros vão escondidos na página e o navegador mostra no dia certo.

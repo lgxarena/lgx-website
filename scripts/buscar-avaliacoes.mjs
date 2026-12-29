@@ -84,9 +84,16 @@ async function buscarAvaliacoes(token, conta, perfil) {
 }
 
 /** O Google junta tradução e original ("(Translated by Google) … (Original) …"): fica o original. */
+/**
+ * O Google junta a tradução automática ao texto. Dois formatos:
+ * - "texto em português\n\n(Translated by Google)\ntradução": fica o que vem antes;
+ * - "(Translated by Google) tradução\n\n(Original)\ntexto original": fica o que vem depois.
+ */
 function textoOriginal(comentario = '') {
   const original = comentario.split('(Original)')[1]
-  return (original ?? comentario.replace(/^\(Translated by Google\)\s*/, '')).trim()
+  if (original !== undefined) return original.trim()
+  const [antes, depois = ''] = comentario.split('(Translated by Google)')
+  return (antes.trim() || depois).trim()
 }
 
 const paraSlug = (texto) =>
